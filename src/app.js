@@ -207,3 +207,36 @@ $("edit").addEventListener("click", () => {
   applyHighlight();
   showEditor(true);
 });
+
+// ---- examples (loaded from examples.json) ----
+let exampleList = [];
+
+async function loadExamples() {
+  try {
+    exampleList = await (await fetch("examples.json")).json();
+  } catch (e) {
+    return;                         // dropdown just stays empty
+  }
+  exampleList.forEach((ex, i) => {
+    const option = document.createElement("option");
+    option.value = i;
+    option.textContent = ex.name;
+    $("example").appendChild(option);
+  });
+}
+
+$("example").addEventListener("change", () => {
+  const box = $("exercise");
+  if ($("example").value === "") {
+    box.hidden = true;
+    return;
+  }
+  const ex = exampleList[Number($("example").value)];
+  $("source").value = ex.source.join("\n") + "\n";
+  $("opt").value = ex.opt;
+  box.textContent = "Exercise: " + ex.exercise;   // text, not HTML
+  box.hidden = false;
+  compile();
+});
+
+loadExamples();

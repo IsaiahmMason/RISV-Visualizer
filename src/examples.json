@@ -1,0 +1,70 @@
+[
+    {
+        "name": "1. Arithmetic (-O0 vs -O2)",
+        "opt": "O0",
+        "exercise": "Find the add (R-type) and compare its bits with an addi: which fields does one have that the other lacks? The C code has c - 3, but RISC-V has no subtract-immediate instruction: find what the compiler used instead and look at the sign of its immediate. Then switch to -O2 and press Compile: how many instructions remain, and which source lines still have instructions?",
+        "source": [
+            "int main(void) {",
+            "    int a = 6;",
+            "    int b = 4;",
+            "    int c = a + b;",
+            "    return c - 3;",
+            "}"
+        ]
+    },
+    {
+        "name": "2. Conditional (-O0)",
+        "opt": "O0",
+        "exercise": "Find the conditional branch (beq, bne, blt, bge...). Which two registers does it compare? Its immediate is a byte offset from the branch's own address, not a destination address: add the offset to the address and confirm you land on the instruction the assembly pane shows as the target. Why do you think the immediate appears in two separate colored pieces?",
+        "source": [
+            "int main(void) {",
+            "    volatile int a = 7;",
+            "    if (a > 3) {",
+            "        return 1;",
+            "    } else {",
+            "        return 2;",
+            "    }",
+            "}"
+        ]
+    },
+    {
+        "name": "3. Loop (-O0)",
+        "opt": "O0",
+        "exercise": "Find the instruction that tests the loop condition and the branch that returns to the top of the loop body. Is that branch's offset positive or negative, and why? Near the start of the function, find the jump (jal with rd = zero) that skips straight to the test. What constant does the compiler compare i against: 10, or something else?",
+        "source": [
+            "int main(void) {",
+            "    int sum = 0;",
+            "    for (int i = 0; i < 10; i++) {",
+            "        sum += i;",
+            "    }",
+            "    return sum;",
+            "}"
+        ]
+    },
+    {
+        "name": "4. Function call (-O0 vs -O2)",
+        "opt": "O0",
+        "exercise": "Find the jal that calls add: which register receives the return address? Find the jalr that returns from add. Where are the arguments 2 and 3 placed before the call? Notice that main saves and restores ra on the stack: why must it? Then switch to -O2 and press Compile: what happened to the call, and to add itself?",
+        "source": [
+            "static int add(int a, int b) {",
+            "    return a + b;",
+            "}",
+            "",
+            "int main(void) {",
+            "    return add(2, 3);",
+            "}"
+        ]
+    },
+    {
+        "name": "5. Arrays (-O0 vs -O2)",
+        "opt": "O0",
+        "exercise": "Find the stores that fill the array: how far apart are their offsets, and why? To read a[i], find the slli that scales i by 4, the add that forms the element's address, and the lw that loads it. Then switch to -O2 and press Compile: what changed, and what stayed because i is volatile?",
+        "source": [
+            "int main(void) {",
+            "    int a[4] = {1, 2, 3, 4};",
+            "    volatile int i = 2;",
+            "    return a[i];",
+            "}"
+        ]
+    }
+]
