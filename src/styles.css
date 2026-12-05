@@ -16,3 +16,70 @@ textarea { width: 100%; height: 60vh; font-family: monospace; box-sizing: border
 #message.error { background: #fee; border-color: #c00; }
 #note { padding: 0.4rem 0.5rem; margin-bottom: 0.5rem; border: 1px solid #aa0;
         background: #ffd; }
+
+#legend {
+    margin-bottom: 0.5rem;
+    font-family: monospace;
+    font-size: 0.85rem;
+}
+
+#legend span,
+.bits span,
+.fieldline span {
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+.f-opcode {
+    background: #f4a6a6;
+}
+
+.f-rd {
+    background: #a6d8f4;
+}
+
+.f-funct3 {
+    background: #c9f4a6;
+}
+
+.f-rs1 {
+    background: #f4e2a6;
+}
+
+.f-rs2 {
+    background: #d9b8f4;
+}
+
+.f-funct7 {
+    background: #a6f4e0;
+}
+
+.f-imm {
+    background: #f4c3a6;
+}
+
+.f-none {
+    background: #ddd;
+}
+
+.bits {
+    margin: 2px 0;
+    letter-spacing: 1px;
+}
+
+.bits span {
+    margin-right: 2px;
+}
+
+.fieldline {
+    margin-bottom: 2px;
+    line-height: 1.7;
+}
+
+.fieldline span {
+    margin-right: 4px;
+}
+
+.mnemonic {
+    margin-bottom: 4px;
+}

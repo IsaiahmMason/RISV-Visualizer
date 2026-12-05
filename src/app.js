@@ -114,6 +114,53 @@ for (const id of ["srcview", "asm", "mc"]) {
   });
 }
 
+// ---- encoding field breakdown ----
+
+// [field, high bit, low bit] for each format, left to right (bit 31 first).
+const LAYOUT = {
+  R: [["funct7", 31, 25], ["rs2", 24, 20], ["rs1", 19, 15],
+  ["funct3", 14, 12], ["rd", 11, 7], ["opcode", 6, 0]],
+  I: [["imm", 31, 20], ["rs1", 19, 15], ["funct3", 14, 12],
+  ["rd", 11, 7], ["opcode", 6, 0]],
+  S: [["imm", 31, 25], ["rs2", 24, 20], ["rs1", 19, 15],
+  ["funct3", 14, 12], ["imm", 11, 7], ["opcode", 6, 0]],
+  B: [["imm", 31, 25], ["rs2", 24, 20], ["rs1", 19, 15],
+  ["funct3", 14, 12], ["imm", 11, 7], ["opcode", 6, 0]],
+  U: [["imm", 31, 12], ["rd", 11, 7], ["opcode", 6, 0]],
+  J: [["imm", 31, 12], ["rd", 11, 7], ["opcode", 6, 0]],
+};
+const FIELD_ORDER = ["opcode", "rd", "funct3", "rs1", "rs2", "funct7", "immediate"];
+
+function span(cls, text, title) {
+  const s = document.createElement("span");
+  s.className = cls;
+  s.textContent = text;
+  if (title) s.title = title;
+  return s;
+}
+
+function addMachineRow(parent, ins) {
+  const row = document.createElement("div");
+  row.className = "row";
+  row.dataset.addr = ins.address;
+
+  const head = document.createElement("div");
+  head.textContent = `${hex(ins.address)}  ${ins.hex}`;
+
+  // 32 bits, one colored span per field
+  const bits = document.createElement("div");
+  bits.className = "bits";
+  const segs = ins.format ? LAYOUT[ins.format]
+    : [["none", 31, 7], ["opcode", 6, 0]];  // unknown: opcode only
+  for (const [name, hi, lo] of segs) {
+    bits.appendChild(span("f-" + name, ins.binary.slice(31 - hi, 32 - lo),
+      `${name} (bits ${hi}-${lo})`));
+  }
+
+  row.append(head, bits);
+  parent.appendChild(row);
+}
+
 // ---- compile ----
 
 async function compile() {
@@ -151,12 +198,7 @@ async function compile() {
     addRow($("asm"), a.address,
       `${hex(a.address)}  ${a.text}   [line ${a.source_line ?? "none"}]`);
   }
-  for (const i of data.instructions) {
-    const label = i.decode_status === "supported"
-      ? `${i.mnemonic} (${i.format}-type)`
-      : `${i.decode_status} instruction`;
-    addRow($("mc"), i.address, `${hex(i.address)}  ${i.hex}\n${i.binary}\n${label}\n`);
-  }
+  for (const i of data.instructions) addMachineRow($("mc"), i);
 }
 
 $("compile").addEventListener("click", compile);
